@@ -133,6 +133,10 @@ testes.js            testes offline + casos com a LLM
 - O bot é instruído a nunca pedir CPF ou número de documento.
 - `dados/protocolos.json` também fica fora do Git.
 
+## Demonstração
+
+https://github.com/user-attachments/assets/643f312c-4a00-4acd-91f5-c9e8b09ff764
+
 ## Fontes da base de conhecimento
 
 Informações gerais de alistamento e certificados baseadas no portal gov.br, na Agência Gov/Agência Brasil (Alistamento Militar 2026) e na Lei do Serviço Militar (Lei 4.375/1964). Procedimentos locais (documentos, taxas, formas de pagamento, arrimo, transferência, endereço e horário) revisados a partir da rotina de atendimento da Junta de Serviço Militar de Pelotas.
