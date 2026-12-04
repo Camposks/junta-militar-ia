@@ -1,0 +1,16 @@
+{
+  "name": "junta-militar-ia",
+  "version": "1.0.0",
+  "description": "Atendente virtual da Junta de Serviço Militar: triagem em JSON, respostas presas a uma base de conhecimento, memória, controle de tokens e protocolo de encaminhamento. Trabalho de FIA (UNISENAC Pelotas).",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "teste": "node --env-file=.env testes.js",
+    "teste:offline": "node testes.js --offline"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "author": "Carlos Eduardo Campos de Freitas",
+  "license": "MIT"
+}

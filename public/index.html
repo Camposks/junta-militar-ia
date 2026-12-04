@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junta de Serviço Militar · Atendente virtual</title>
+<style>
+  :root {
+    --verde: #3B4A2F; --verde-claro: #5C6E46; --areia: #EFEBDD; --papel: #FBFAF5;
+    --texto: #1E2318; --cinza: #6B6F63; --alerta: #B5482F; --ouro: #C9A227;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--areia); color: var(--texto); }
+  header { background: var(--verde); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 14px; }
+  .brasao { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ouro); display: grid; place-items: center; font-weight: 800; color: var(--ouro); font-size: 13px; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .8; }
+  #nova { margin-left: auto; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); padding: 8px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; }
+
+  .layout { max-width: 1080px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } aside { order: -1; } }
+
+  main { display: flex; flex-direction: column; gap: 14px; }
+  #conversa { display: flex; flex-direction: column; gap: 12px; min-height: 360px; }
+  .msg { padding: 12px 16px; border-radius: 12px; max-width: 85%; line-height: 1.45; white-space: pre-wrap; }
+  .eu { align-self: flex-end; background: var(--verde-claro); color: #fff; border-bottom-right-radius: 3px; }
+  .ia { align-self: flex-start; background: var(--papel); border: 1px solid #DDD8C6; border-bottom-left-radius: 3px; }
+  .etiquetas { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--verde); color: #fff; text-transform: uppercase; letter-spacing: .03em; }
+  .tag.alta { background: var(--alerta); }
+  .tag.leve { background: #DDD8C6; color: var(--texto); }
+  .resumo { font-size: 12px; color: var(--cinza); margin-bottom: 8px; font-style: italic; }
+  .fontes { margin-top: 10px; font-size: 12px; color: var(--cinza); border-top: 1px dashed #DDD8C6; padding-top: 6px; }
+  .protocolo { margin-top: 10px; background: #FFF6DA; border-left: 4px solid var(--ouro); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+  .rodape-msg { margin-top: 6px; font-size: 11px; color: var(--cinza); }
+
+  .sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sugestoes button { background: var(--papel); border: 1px solid var(--verde-claro); color: var(--verde); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+
+  form { display: flex; gap: 8px; }
+  textarea { flex: 1; padding: 12px; font: inherit; border: 2px solid var(--verde); border-radius: 10px; resize: vertical; background: #fff; }
+  #enviar { padding: 0 22px; font: inherit; font-weight: 700; border: 0; border-radius: 10px; background: var(--verde); color: #fff; cursor: pointer; }
+  #enviar:disabled { opacity: .5; }
+  .contador { font-size: 11px; color: var(--cinza); text-align: right; }
+
+  aside { display: flex; flex-direction: column; gap: 14px; }
+  .cartao { background: var(--papel); border: 1px solid #DDD8C6; border-radius: 12px; padding: 14px 16px; }
+  .cartao h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 10px; color: var(--verde); }
+  .barra { height: 8px; background: #E4E0D0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .barra div { height: 100%; width: 0; background: var(--verde-claro); transition: width .4s; }
+  .barra div.cheia { background: var(--alerta); }
+  .linha { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }
+  .linha span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .aviso { font-size: 12px; color: var(--cinza); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brasao">JSM</div>
+  <div>
+    <h1>Junta de Serviço Militar</h1>
+    <p>Atendente virtual · alistamento, certificados e regularização</p>
+  </div>
+  <button id="nova" type="button">Nova conversa</button>
+</header>
+
+<div class="layout">
+  <main>
+    <div id="conversa">
+      <div class="msg ia">Olá! Sou o atendente virtual da Junta de Serviço Militar. Posso tirar dúvidas sobre alistamento, segunda via de certificados, dispensa (CDI) e como regularizar a situação militar. Como posso ajudar?</div>
+    </div>
+
+    <div class="sugestoes" id="sugestoes">
+      <button type="button">Fiz 18 anos, como me alisto?</button>
+      <button type="button">Perdi meu certificado de dispensa</button>
+      <button type="button">Perdi o prazo do alistamento, e agora?</button>
+      <button type="button">Sustento minha família, posso ser dispensado?</button>
+      <button type="button">Me mudei de cidade, como passo para esta Junta?</button>
+    </div>
+
+    <form id="form">
+      <textarea id="texto" rows="2" maxlength="800" placeholder="Escreva sua dúvida (não informe CPF nem números de documentos)" required></textarea>
+      <button id="enviar">Enviar</button>
+    </form>
+    <div class="contador"><span id="caracteres">0</span>/800 caracteres</div>
+  </main>
+
+  <aside>
+    <div class="cartao">
+      <h2>Tokens desta conversa</h2>
+      <div class="barra"><div id="barra"></div></div>
+      <div class="linha"><span>Gasto</span><span id="tGasto">0</span></div>
+      <div class="linha"><span>Orçamento</span><span id="tOrcamento">–</span></div>
+      <div class="linha"><span>Última msg (entrada)</span><span id="tEntrada">–</span></div>
+      <div class="linha"><span>Última msg (saída)</span><span id="tSaida">–</span></div>
+    </div>
+    <div class="cartao">
+      <h2>Protocolo</h2>
+      <div id="protocoloLateral" class="aviso">Nenhum protocolo aberto. Se o atendente virtual não resolver o seu caso, um protocolo é gerado para o atendimento presencial.</div>
+    </div>
+    <div class="cartao aviso">
+      Este atendente responde apenas com base nas informações da Junta. Documentos, pagamentos e análise de casos são feitos sempre no atendimento presencial.
+    </div>
+  </aside>
+</div>
+
+<script>
+  let sessao = crypto.randomUUID();
+  const conversa = document.getElementById("conversa");
+  const form = document.getElementById("form");
+  const campo = document.getElementById("texto");
+  const botao = document.getElementById("enviar");
+
+  const NOMES = {
+    alistamento: "alistamento", segunda_via: "segunda via", dispensa: "dispensa",
+    regularizacao: "regularização", arrimo: "arrimo de família", transferencia: "transferência",
+    informacao: "informação", fora_do_escopo: "fora do escopo",
+  };
+
+  function adicionar(classe, texto) {
+    const div = document.createElement("div");
+    div.className = "msg " + classe;
+    div.textContent = texto;
+    conversa.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    return div;
+  }
+
+  function criar(tag, classe, texto) {
+    const el = document.createElement(tag);
+    el.className = classe;
+    el.textContent = texto; // textContent: nunca interpretamos HTML vindo da LLM
+    return el;
+  }
+
+  function atualizarTokens(tokens) {
+    if (!tokens) return;
+    const s = tokens.sessao ?? tokens;
+    const gasto = s.entrada + s.saida;
+    const pct = Math.min(100, (gasto / s.orcamento) * 100);
+    const barra = document.getElementById("barra");
+    barra.style.width = pct + "%";
+    barra.className = pct >= 80 ? "cheia" : "";
+    document.getElementById("tGasto").textContent = gasto.toLocaleString("pt-BR");
+    document.getElementById("tOrcamento").textContent = s.orcamento.toLocaleString("pt-BR");
+    if (tokens.mensagem) {
+      document.getElementById("tEntrada").textContent = tokens.mensagem.entrada;
+      document.getElementById("tSaida").textContent = tokens.mensagem.saida;
+    }
+  }
+
+  function mostrarProtocolo(p) {
+    const lateral = document.getElementById("protocoloLateral");
+    lateral.textContent = "";
+    lateral.append(
+      criar("div", "", "Número: " + p.numero),
+      criar("div", "", "Serviço: " + (NOMES[p.servico] ?? p.servico)),
+      criar("div", "", "Leve este número ao atendimento presencial.")
+    );
+  }
+
+  async function enviar(texto) {
+    adicionar("eu", texto);
+    campo.value = "";
+    atualizarContador();
+    botao.disabled = true;
+    document.getElementById("sugestoes").style.display = "none";
+    const aguarde = adicionar("ia", "analisando sua mensagem...");
+
+    try {
+      const r = await fetch("/api/mensagem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessao, texto }),
+      });
+      const dados = await r.json();
+      aguarde.textContent = "";
+      if (!r.ok) { aguarde.textContent = dados.erro; atualizarTokens(dados.tokens); return; }
+
+      const { servico, documento, urgencia, presencial, resumo } = dados.triagem;
+      const etiquetas = criar("div", "etiquetas", "");
+      etiquetas.append(criar("span", "tag", NOMES[servico] ?? servico));
+      if (documento !== "nenhum") etiquetas.append(criar("span", "tag leve", documento));
+      etiquetas.append(criar("span", "tag" + (urgencia === "alta" ? " alta" : " leve"), "urgência " + urgencia));
+      if (presencial) etiquetas.append(criar("span", "tag leve", "presencial"));
+
+      aguarde.append(etiquetas, criar("div", "resumo", resumo), criar("div", "", dados.resposta));
+
+      if (dados.fontes?.length) {
+        aguarde.append(criar("div", "fontes", "Fonte: " + dados.fontes.join(" · ")));
+      }
+      if (dados.protocoloNovo) {
+        aguarde.append(criar("div", "protocolo", "Protocolo de atendimento aberto: " + dados.protocolo.numero));
+      }
+      if (dados.protocolo) mostrarProtocolo(dados.protocolo);
+      const m = dados.tokens.mensagem;
+      aguarde.append(criar("div", "rodape-msg", `${m.entrada + m.saida} tokens nesta resposta`));
+      atualizarTokens(dados.tokens);
+    } catch {
+      aguarde.textContent = "Servidor fora do ar?";
+    } finally {
+      botao.disabled = false;
+      campo.focus();
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const texto = campo.value.trim();
+    if (texto) enviar(texto);
+  });
+
+  document.querySelectorAll("#sugestoes button").forEach((b) =>
+    b.addEventListener("click", () => enviar(b.textContent))
+  );
+
+  campo.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  function atualizarContador() {
+    document.getElementById("caracteres").textContent = campo.value.length;
+  }
+  campo.addEventListener("input", atualizarContador);
+
+  // Nova conversa: apaga a memória no servidor e começa outra sessão
+  document.getElementById("nova").addEventListener("click", async () => {
+    await fetch("/api/reiniciar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessao }),
+    }).catch(() => {});
+    sessao = crypto.randomUUID();
+    conversa.replaceChildren(conversa.firstElementChild);
+    document.getElementById("sugestoes").style.display = "";
+    document.getElementById("protocoloLateral").textContent = "Nenhum protocolo aberto.";
+    ["tGasto", "tEntrada", "tSaida"].forEach((id) => (document.getElementById(id).textContent = id === "tGasto" ? "0" : "–"));
+    document.getElementById("barra").style.width = "0";
+  });
+</script>
+</body>
+</html>

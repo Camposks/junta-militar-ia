@@ -1,0 +1,9 @@
+# Chave da OpenRouter: NUNCA vai para o GitHub
+.env
+
+# Protocolos gerados ao usar o app (dados de teste)
+dados/protocolos.json
+
+node_modules/
+.DS_Store
+__MACOSX/
